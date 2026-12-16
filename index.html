@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff8a1f">
+<title>🍊 Апельсины</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100dvh; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+         background: radial-gradient(1200px 600px at 50% -10%, #2a1c0f 0%, #14110f 60%);
+         color: #f5efe6; display: flex; justify-content: center; padding: 16px; }
+  .app { width: 100%; max-width: 420px; }
+  .card { background: #1e1a17; border: 1px solid #33291f; border-radius: 20px; padding: 20px; margin-bottom: 12px; }
+  h1 { font-size: 20px; margin: 0 0 14px; }
+  .balance { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .sub { color: #9b8f80; font-size: 14px; margin-top: 6px; }
+  .bar { height: 8px; border-radius: 99px; background: #2a221c; overflow: hidden; margin-top: 14px; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg,#ff8a1f,#ffc46b); border-radius: 99px; width: 0; transition: width .4s; }
+  input, button { font: inherit; }
+  input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #3a2f24; background: #14110f; color: #f5efe6; margin-bottom: 10px; font-size: 16px; }
+  input:focus { outline: 2px solid rgba(255,138,31,.35); border-color: #ff8a1f; }
+  button { width: 100%; padding: 15px; border-radius: 14px; border: none; background: #ff8a1f; color: #1a1208; font-weight: 700; font-size: 16px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: transparent; border: 1px solid #3a2f24; color: #f5efe6; font-weight: 600; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; padding: 10px; font-size: 14px; border-radius: 12px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .muted { color: #9b8f80; font-size: 13px; }
+  .msg { min-height: 18px; font-size: 13px; margin: 8px 0 0; }
+  .msg.ok { color: #7bd88f; } .msg.err { color: #ff7a7a; }
+  .hist { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2a221c; font-size: 14px; }
+  .hist:last-child { border-bottom: none; }
+  .badge { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: #33291f; color: #ffc46b; white-space: nowrap; }
+  .badge.paid { background: #1f3324; color: #7bd88f; }
+  .hidden { display: none !important; }
+  .ad-slot { position: sticky; bottom: 0; min-height: 62px; display: flex; align-items: center; justify-content: center;
+             background: #1a1613; border: 1px dashed #3a2f24; border-radius: 14px; margin: 12px 0; overflow: hidden;
+             text-align: center; padding: 6px; z-index: 10; }
+  .ad-slot .ph { color: #6f6357; font-size: 12px; line-height: 1.4; }
+  #adOverlay { position: fixed; inset: 0; background: #0b0908; display: none; flex-direction: column;
+               align-items: center; justify-content: center; z-index: 50; padding: 24px; text-align: center; }
+  #adOverlay.show { display: flex; }
+  .ring { width: 92px; height: 92px; border-radius: 50%; border: 5px solid #2a221c; border-top-color: #ff8a1f;
+          display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; margin-bottom: 18px; }
+  .adbox { width: 100%; max-width: 380px; aspect-ratio: 16/9; border-radius: 18px; border: 1px solid #33291f;
+           background: repeating-linear-gradient(45deg,#1a1613,#1a1613 12px,#211b16 12px,#211b16 24px);
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .adbox .big { font-size: 44px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="tabs">
+    <button id="tabApp" onclick="showTab('app')">Приложение</button>
+    <button id="tabAdmin" class="ghost" onclick="showTab('admin')">Админка</button>
+  </div>
+
+  <!-- ================= ВСТАВЬ СЮДА КОД РЕКЛАМНОЙ СЕТИ ================= -->
+  <div class="ad-slot" id="adBanner">
+    <div class="ph">Рекламный баннер<br>320×100 — тут будет реклама</div>
+  </div>
+  <!-- ================================================================ -->
+
+  <section id="auth" class="card">
+    <h1>🍊 Апельсины</h1>
+    <p class="sub" style="margin:0 0 16px">Смотришь рекламу — копишь апельсины.</p>
+    <input id="login" placeholder="Логин (латиница, 3–20)" autocapitalize="none" autocomplete="username">
+    <input id="pass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+    <div class="row">
+      <button onclick="doAuth('login')">Войти</button>
+      <button class="ghost" onclick="doAuth('register')">Регистрация</button>
+    </div>
+    <div id="authMsg" class="msg err"></div>
+  </section>
+
+  <section id="home" class="hidden">
+    <div class="card">
+      <h1>🍊 Апельсины</h1>
+      <div class="balance"><span id="oranges">0</span></div>
+      <div class="sub" id="rubLine">≈ 0.00 ₽</div>
+      <div class="bar"><i id="progress"></i></div>
+      <div class="sub" id="progressLine"></div>
+    </div>
+
+    <div class="card">
+      <button id="watchBtn" onclick="watchAd()">Смотреть рекламу</button>
+      <div id="msg" class="msg"></div>
+      <div class="muted" id="todayLine" style="text-align:center;margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px">Вывод апельсинов</div>
+      <input id="dest" placeholder="Карта или кошелёк для выплаты">
+      <div class="row">
+        <input id="amount" type="number" inputmode="numeric" placeholder="Сумма 🍊">
+        <button class="ghost" onclick="requestPayout()">Вывести</button>
+      </div>
+      <div id="payoutMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="margin-bottom:6px">История выплат</div>
+      <div id="history"></div>
+    </div>
+
+    <button class="ghost" onclick="logout()">Выйти</button>
+    <p class="muted" style="text-align:center;margin-top:14px">Демо-версия: данные хранятся в этом браузере</p>
+  </section>
+
+  <section id="adminPanel" class="hidden">
+    <div class="card">
+      <h1>Админка</h1>
+      <input id="adminKey" type="password" placeholder="Ключ администратора (admin)">
+      <button onclick="adminLogin()">Войти</button>
+      <div id="adminMsg" class="msg err"></div>
+    </div>
+    <div id="adminBody" class="hidden">
+      <div class="card"><div class="muted" id="adminStats"></div></div>
+      <div class="card">
+        <div class="muted" style="margin-bottom:6px">Заявки на выплату</div>
+        <div id="adminList"></div>
+      </div>
+      <div class="card"><button class="ghost" onclick="resetAll()">Сбросить все данные</button></div>
+    </div>
+  </section>
+</div>
+
+<div id="adOverlay">
+  <div class="ring"><span id="adTimer">15</span></div>
+  <div class="adbox">
+    <div class="big">🍊</div>
+    <div class="muted">Тут будет рекламный ролик</div>
+  </div>
+  <p class="muted" style="margin-top:18px">Досмотри до конца, чтобы получить апельсины</p>
+</div>
+
+<script>
+const CFG = { orangesPerAd: 10, dailyLimit: 40, cooldownSec: 30, minPayout: 5000, orangeToRub: 0.01, adSeconds: 15 };
+const ADMIN_KEY = 'admin';
+
+const DB_KEY = 'oranges_db_v1';
+const SESSION_KEY = 'oranges_session';
+
+const $ = s => document.querySelector(s);
+const emptyDb = () => ({ users: [], ads: [], payouts: [], seq: { user: 1, ad: 1, payout: 1 } });
+let db = emptyDb();
+let me = null;
+let adminOk = false;
+let tab = 'app';
+
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+function load() {
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)) || emptyDb(); } catch (e) { db = emptyDb(); }
+  const login = localStorage.getItem(SESSION_KEY);
+  me = login ? db.users.find(u => u.login === login) || null : null;
+}
+function persist() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function setMsg(el, text, ok) { el.textContent = text || ''; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function doAuth(kind) {
+  const login = $('#login').value.trim();
+  const pass = $('#pass').value;
+  const box = $('#authMsg');
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(login)) return setMsg(box, 'Логин: латиница, цифры, _ — 3–20 символов', false);
+  if (pass.length < 6) return setMsg(box, 'Пароль должен быть от 6 символов', false);
+
+  if (kind === 'register') {
+    if (db.users.some(u => u.login === login)) return setMsg(box, 'Такой логин уже занят', false);
+    db.users.push({ id: db.seq.user++, login, pass, oranges: 0, createdAt: Date.now() });
+    persist();
+  } else {
+    if (!db.users.some(u => u.login === login && u.pass === pass)) return setMsg(box, 'Неверный логин или пароль', false);
+  }
+  localStorage.setItem(SESSION_KEY, login);
+  me = db.users.find(u => u.login === login);
+  setMsg(box, '');
+  render();
+}
+
+function logout() {
+  localStorage.removeItem(SESSION_KEY);
+  me = null;
+  render();
+}
+
+function watchAd() {
+  if (!me) return;
+  const now = Date.now();
+  const today = db.ads.filter(a => a.login === me.login && a.createdAt >= dayStart()).length;
+  if (today >= CFG.dailyLimit) return setMsg($('#msg'), 'Лимит роликов на сегодня исчерпан', false);
+
+  const last = db.ads.filter(a => a.login === me.login).reduce((m, a) => Math.max(m, a.createdAt), 0);
+  if (last && now - last < CFG.cooldownSec * 1000) {
+    const wait = CFG.cooldownSec - Math.floor((now - last) / 1000);
+    return setMsg($('#msg'), 'Подожди ' + wait + ' с перед следующим роликом', false);
+  }
+
+  setMsg($('#msg'), '');
+  $('#watchBtn').disabled = true;
+
+  showAd(CFG.adSeconds).then(() => {
+    db.ads.push({ id: db.seq.ad++, login: me.login, createdAt: Date.now(), oranges: CFG.orangesPerAd });
+    me.oranges += CFG.orangesPerAd;
+    persist();
+    setMsg($('#msg'), '🍊 Начислено!', true);
+    render();
+  });
+}
+
+function showAd(seconds) {
+  return new Promise(resolve => {
+    const ov = $('#adOverlay');
+    ov.classList.add('show');
+    let left = seconds;
+    $('#adTimer').textContent = left;
+    const t = setInterval(() => {
+      left--;
+      $('#adTimer').textContent = Math.max(0, left);
+      if (left <= 0) { clearInterval(t); ov.classList.remove('show'); resolve(); }
+    }, 1000);
+  });
+}
+
+function requestPayout() {
+  const amt = Math.floor(Number($('#amount').value));
+  const dest = $('#dest').value.trim();
+  const box = $('#payoutMsg');
+  if (!amt || amt < CFG.minPayout) return setMsg(box, 'Минимум ' + CFG.minPayout + ' 🍊', false);
+  if (dest.length < 4) return setMsg(box, 'Укажи карту или кошелёк', false);
+  if (me.oranges < amt) return setMsg(box, 'Недостаточно апельсинов', false);
+
+  me.oranges -= amt;
+  db.payouts.push({
+    id: db.seq.payout++, login: me.login, oranges: amt,
+    rub: +(amt * CFG.orangeToRub).toFixed(2), destination: dest, status: 'pending', createdAt: Date.now(),
+  });
+  persist();
+  setMsg(box, 'Заявка создана — ждёт выплаты', true);
+  render();
+}
+
+function adminLogin() {
+  if ($('#adminKey').value !== ADMIN_KEY) return setMsg($('#adminMsg'), 'Неверный ключ', false);
+  adminOk = true;
+  setMsg($('#adminMsg'), '');
+  render();
+}
+
+function markPaid(id) {
+  const p = db.payouts.find(x => x.id === id);
+  if (!p) return;
+  p.status = 'paid';
+  p.paidAt = Date.now();
+  persist();
+  render();
+}
+
+function resetAll() {
+  if (!confirm('Удалить всех пользователей, балансы и заявки?')) return;
+  db = emptyDb();
+  persist();
+  localStorage.removeItem(SESSION_KEY);
+  me = null;
+  adminOk = false;
+  tab = 'app';
+  render();
+}
+
+function showTab(t) { tab = t; render(); }
+
+function render() {
+  const isAdmin = tab === 'admin';
+  const logged = !!me;
+
+  $('#tabApp').className = isAdmin ? 'ghost' : '';
+  $('#tabAdmin').className = isAdmin ? '' : 'ghost';
+  $('#adminPanel').classList.toggle('hidden', !isAdmin);
+  $('#auth').classList.toggle('hidden', isAdmin || logged);
+  $('#home').classList.toggle('hidden', isAdmin || !logged);
+
+  if (isAdmin) {
+    $('#adminBody').classList.toggle('hidden', !adminOk);
+    if (adminOk) renderAdmin();
+    return;
+  }
+  if (!logged) return;
+
+  const today = db.ads.filter(a => a.login === me.login && a.createdAt >= dayStart()).length;
+  $('#oranges').textContent = me.oranges.toLocaleString('ru-RU');
+  $('#rubLine').textContent = '≈ ' + (me.oranges * CFG.orangeToRub).toFixed(2) + ' ₽';
+  $('#progress').style.width = Math.min(100, me.oranges / CFG.minPayout * 100).toFixed(1) + '%';
+  $('#progressLine').textContent = 'До вывода: ' + Math.max(0, CFG.minPayout - me.oranges) + ' 🍊';
+  $('#todayLine').textContent = 'Сегодня: ' + today + ' / ' + CFG.dailyLimit + ' роликов';
+  $('#watchBtn').textContent = 'Смотреть рекламу (+' + CFG.orangesPerAd + ' 🍊)';
+  $('#watchBtn').disabled = today >= CFG.dailyLimit;
+  if (!$('#amount').value) $('#amount').value = CFG.minPayout;
+
+  const list = db.payouts.filter(p => p.login === me.login).sort((a, b) => b.id - a.id).slice(0, 20);
+  $('#history').innerHTML = list.length ? list.map(p =>
+    '<div class="hist"><span>' + p.oranges + ' 🍊 · ' + p.rub.toFixed(2) + ' ₽</span>' +
+    '<span class="badge ' + (p.status === 'paid' ? 'paid' : '') + '">' +
+    (p.status === 'paid' ? 'выплачено' : 'ждёт') + '</span></div>'
+  ).join('') : '<div class="muted">Пока пусто</div>';
+}
+
+function renderAdmin() {
+  const pending = db.payouts.filter(p => p.status === 'pending');
+  const adsToday = db.ads.filter(a => a.createdAt >= dayStart()).length;
+  $('#adminStats').textContent =
+    'Пользователей: ' + db.users.length +
+    ' · Роликов сегодня: ' + adsToday +
+    ' · К выплате: ' + pending.length + ' заявок на ' +
+    pending.reduce((s, p) => s + p.rub, 0).toFixed(2) + ' ₽';
+
+  $('#adminList').innerHTML = pending.length ? pending.sort((a, b) => a.id - b.id).map(p =>
+    '<div class="hist"><div>#' + p.id + ' · ' + escapeHtml(p.login) + ' · ' + p.oranges + ' 🍊 = ' +
+    p.rub.toFixed(2) + ' ₽<div class="muted">' + escapeHtml(p.destination) + '</div></div>' +
+    '<button style="width:auto;padding:8px 12px;font-size:13px" onclick="markPaid(' + p.id + ')">Выплачено</button></div>'
+  ).join('') : '<div class="muted">Заявок нет</div>';
+}
+
+load();
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
